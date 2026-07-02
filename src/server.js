@@ -4,23 +4,23 @@ const app = express()
 const PORT = (3000) 
 
 app.use(express.json()); 
-   const nomes = [ //array 1°
+   let nomes = [ //array 1°
         {
             id: 1,
             nome: "Dick Grayson"
         }
     ]
 
-app.get("/alunos", (req, rest) => {
-    rest.json(alunos)
+app.get("/alunos", (req, res) => {
+    res.json(nomes)
 });
 
 app.post("/alunos", (req, res) => {
     const novoAluno = {
-        id: alunos.length + 1, //length = tamanho/quantidade 
+        id: nomes.length + 1, //length = tamanho/quantidade 
         nome: req.body.nome
     };
-    alunos.push(novoAluno); //array, ele vai pegar e colocar no 1° array criado
+    nomes.push(novoAluno); //array, ele vai pegar e colocar no 1° array criado
     res.status(201).json({
         mensagem: "Aluno cadastrado com sucesso",
         aluno: novoAluno
@@ -30,8 +30,8 @@ app.post("/alunos", (req, res) => {
 
 app.get("/alunos:id", (req, res) => {
     const id = Number(req.params.id);
-    const aluno = alunos.find((aluno) => aluno.id === id)
-    if(!aluno){ //! significa quando não achar
+    const aluno = nomes.find((aluno) => aluno.id === id)
+    if(!nomes){ //! significa quando não achar
         return req.status(404).json({
             mensagem: "Aluno não encontrado"
         });
@@ -40,5 +40,18 @@ app.get("/alunos:id", (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`API para Maiores rodando em: http://localhost:${PORT}`);
+    console.log(`API rodando em: http://localhost:${PORT}`); 
+});
+
+app.delete("/alunos/:id", (req,res) => {
+    const id = Number(req.params.id)
+    const indice = nomes.find((aluno)=> aluno.id === id)
+    if(indice === -1){
+        return res.status(404).json({
+            mensagem: "Registro não encontrado"
+        })
+    }
+    
+    nomes.splice(indice, 1) //retira o registro 
+    res.json({mensagem: "Aluno removido com sucesso"});
 });
